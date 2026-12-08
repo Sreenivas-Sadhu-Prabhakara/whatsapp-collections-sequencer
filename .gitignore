@@ -1,0 +1,18 @@
+# the built binary
+/whatsapp-collections-sequencer
+/whatsapp-collections-sequencer.exe
+
+# the collections book — your customers, invoices and messages; never commit them
+*-data.json
+*-data.json.tmp-*
+collections-log.csv
+
+# test scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

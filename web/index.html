@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>WhatsApp Collections Sequencer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Collections Sequencer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your collections book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; collections · India</p>
+    <h1>Chase overdue invoices on a ladder, not one ad-hoc message at a time</h1>
+    <p class="lede">Define the dunning ladder once — polite, then firm, then final. Each morning this says which invoice is owed which message, writes it with a UPI pay link for the exact balance, waits when a customer promises a date, escalates when they miss it, and keeps the record of everything that was said.</p>
+    <div class="who">
+      <span class="pill">MSMEs with recurring B2B customers</span>
+      <span class="pill reg">NPCI UPI intent · TRAI / DLT commercial-communication norms</span>
+      <span class="pill">Sends nothing itself</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to see what goes out then</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label>Today <span class="hint">the day entries are recorded against</span></label>
+      <p class="todayline" id="todayline"></p>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="today" aria-pressed="true">Today's messages</button>
+    <button type="button" data-tab="invoices" aria-pressed="false">Invoices</button>
+    <button type="button" data-tab="entry" aria-pressed="false">Add invoices &amp; customers</button>
+    <button type="button" data-tab="ladder" aria-pressed="false">The ladder</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── today ───────── -->
+  <section class="card panel" id="panel-today">
+    <h2>What goes out today</h2>
+    <div class="counts" id="summary"></div>
+    <p class="note" id="sendnote">This tool sends nothing. <strong>Open in WhatsApp</strong> hands the text to your own WhatsApp on your own number and you press send; <strong>Open in SMS</strong> does the same with your phone's messaging app. Mark it sent afterwards so the ladder moves on and the record keeps the exact words.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="queue-export" href="api/queue.csv">Download today's list as CSV</a>
+    </div>
+    <div id="queue"></div>
+    <p class="empty" id="queue-empty" hidden>Nothing is due today. Either every invoice is inside its quiet gap, waiting on a promise, or paid.</p>
+  </section>
+
+  <!-- ───────── invoices ───────── -->
+  <section class="card panel" id="panel-invoices" hidden>
+    <h2>Every invoice on the book, what needs you first</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="invoice-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Customer</th><th>Invoice</th><th>Due</th>
+            <th class="num">Balance</th><th class="num">Overdue</th><th>Ladder</th><th>Next</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="invoice-empty" hidden>No invoices yet. Add one under <strong>Add invoices &amp; customers</strong>, or import a CSV there.</p>
+    <div id="invoice-detail"></div>
+  </section>
+
+  <!-- ───────── entry ───────── -->
+  <section class="card panel" id="panel-entry" hidden>
+    <h2>Add or correct an invoice</h2>
+    <form id="invoice-form" autocomplete="off">
+      <input type="hidden" id="i-id">
+      <div class="row2">
+        <div class="field">
+          <label for="i-customer">Customer</label>
+          <select id="i-customer" required></select>
+        </div>
+        <div class="field">
+          <label for="i-number">Invoice number</label>
+          <div class="inp"><input type="text" id="i-number" required placeholder="INV-0042"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="i-issued">Issued on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="i-issued"></div>
+        </div>
+        <div class="field">
+          <label for="i-due">Due on <span class="hint">the ladder is counted from this</span></label>
+          <div class="inp"><input type="date" id="i-due" required></div>
+        </div>
+        <div class="field">
+          <label for="i-amount">Amount <span class="hint">rupees</span></label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="i-amount" required placeholder="48500"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this invoice</button>
+        <button class="btn ghost" type="button" id="i-clear">Clear the form</button>
+      </div>
+      <p class="note">Correcting an invoice never touches its history. Its amount cannot go below what has already been received against it.</p>
+    </form>
+
+    <h3 class="sub">Add or edit a customer</h3>
+    <form id="customer-form" autocomplete="off">
+      <input type="hidden" id="c-id">
+      <div class="row2">
+        <div class="field">
+          <label for="c-name">Business name</label>
+          <div class="inp"><input type="text" id="c-name" required placeholder="Sample Traders"></div>
+        </div>
+        <div class="field">
+          <label for="c-contact">The person you message <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="c-contact" placeholder="Ramesh in accounts"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-mobile">Mobile <span class="hint">Indian mobile; +91, spaces and dashes are fine</span></label>
+          <div class="inp"><input type="text" id="c-mobile" placeholder="98765 43210"></div>
+        </div>
+        <div class="field">
+          <label for="c-channel">Channel</label>
+          <select id="c-channel">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="sms">SMS</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="c-notes"></div>
+      </div>
+      <div class="toggles">
+        <label for="c-dnc"><input type="checkbox" id="c-dnc"> They have asked not to be messaged</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this customer</button>
+        <button class="btn ghost" type="button" id="c-clear">Clear the form</button>
+      </div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown board" id="customer-table">
+        <thead><tr><th>Customer</th><th>Contact</th><th>Mobile</th><th>Channel</th><th class="num">Invoices</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Import invoices from a CSV</h3>
+    <p class="hint">A header row naming <code>customer</code>, <code>invoice</code>, <code>due</code> and <code>amount</code>, and optionally <code>mobile</code>, <code>contact</code> and <code>issued</code>, in any order. Dates as YYYY-MM-DD or DD-MM-YYYY. A customer not yet on the book is added. A bad row becomes a warning naming its line and the rows around it still go in.</p>
+    <pre>customer,invoice,issued,due,amount,mobile
+Sample Traders,INV-0042,2026-10-01,2026-10-31,48500,98765 43210
+Nandi Hardware,INV-0043,2026-10-04,2026-11-03,"1,12,000.50",9876500000</pre>
+    <div class="field">
+      <label for="import-file">Choose the file</label>
+      <input type="file" id="import-file" accept=".csv,text/csv">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="import-run">Import</button>
+    </div>
+    <div id="import-report"></div>
+  </section>
+
+  <!-- ───────── ladder ───────── -->
+  <section class="card panel" id="panel-ladder" hidden>
+    <h2>The dunning ladder</h2>
+    <p class="hint">Each step falls due a number of days after the invoice's due date, and only climbs: once a step is firm, no later step may go back to polite. The days and the wording below are this tool's own convention, not anybody's rule — rewrite all of it in your own voice. A step keeps its history as long as you do not delete it, so rewording one does not make invoices forget it was already sent.</p>
+    <div id="ladder-editor"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="ladder-add">Add a step</button>
+      <button class="btn primary" type="button" id="ladder-save">Save the ladder</button>
+      <button class="btn ghost" type="button" id="ladder-reset">Back to the default ladder</button>
+    </div>
+    <h3 class="sub">Placeholders you can use</h3>
+    <div id="placeholders"></div>
+    <p class="note">Nothing else in braces is allowed: a <code>{typo}</code> is refused when you save rather than going out unfilled in forty messages.</p>
+  </section>
+
+  <!-- ───────── settings and data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+
+    <h3 class="sub">Your business and how you are paid</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-business">Business name <span class="hint">goes into the messages as {business}</span></label>
+        <div class="inp"><input type="text" id="s-business"></div>
+      </div>
+      <div class="field">
+        <label for="s-upi">Your UPI ID <span class="hint">yourname@bankhandle</span></label>
+        <div class="inp"><input type="text" id="s-upi" placeholder="yourfirm@okicici"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-payee">Payee name on the UPI ID <span class="hint">leave empty to use the business name</span></label>
+        <div class="inp"><input type="text" id="s-payee"></div>
+      </div>
+      <div class="field">
+        <label for="s-upilimit">Most one UPI payment may carry <span class="hint">check current rules; 0 turns the check off</span></label>
+        <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="s-upilimit"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-bank">Bank details <span class="hint">account number and IFSC, as you would write them in a message</span></label>
+      <div class="inp"><input type="text" id="s-bank" placeholder="A/c 00000000000, IFSC XXXX0000000, Your Firm, Bank, Branch"></div>
+    </div>
+
+    <h3 class="sub">How hard the ladder pushes</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="s-gap">Quiet gap between messages</label>
+        <div class="inp has-suf"><input type="number" id="s-gap" min="0" max="60" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-grace">Grace on a promised date</label>
+        <div class="inp has-suf"><input type="number" id="s-grace" min="0" max="30" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-weekdays">Days nothing is sent <span class="hint">hold ⌘ or Ctrl to pick several</span></label>
+        <select id="s-weekdays" multiple size="4">
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggles">
+      <label for="s-escalate"><input type="checkbox" id="s-escalate"> Skip the remaining polite steps once a promise has been missed</label>
+    </div>
+    <div class="field">
+      <label for="s-holidays">Holidays <span class="hint">one date a line, YYYY-MM-DD; nothing is scheduled on these</span></label>
+      <textarea id="s-holidays" rows="4"></textarea>
+    </div>
+
+    <h3 class="sub">DLT identifiers, if you send SMS through an operator</h3>
+    <p class="hint">Commercial SMS in India goes out on a registered header and a registered content template, recorded on your telecom operator's DLT portal under TRAI's commercial-communication regulations. This tool never checks them and never sends anything: they are carried into the day's CSV so your SMS provider has them. Register the wording in the <strong>{#var#}</strong> form shown beside each step.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="s-dlt-entity">Entity ID</label>
+        <div class="inp"><input type="text" id="s-dlt-entity"></div>
+      </div>
+      <div class="field">
+        <label for="s-dlt-header">Header (sender ID)</label>
+        <div class="inp"><input type="text" id="s-dlt-header" maxlength="16" placeholder="YRFIRM"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save these settings</button>
+      <button class="btn ghost" type="button" id="settings-reset">Back to the defaults</button>
+    </div>
+
+    <h3 class="sub">The record of what was said</h3>
+    <p class="hint">Every entry on every invoice, with the exact text of each message that went out, the number it went to and the step it was. This is the file to open when a customer says nobody told them.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="log-export" href="api/log.csv" download="collections-log.csv">Download the full log</a>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file, written with owner-only permissions and replaced atomically. It holds your customers, their mobile numbers, what they owe and every message you sent them. Back it up by copying that file; it is as confidential as your sales ledger.</p>
+    <pre id="data-file-full"></pre>
+    <p class="note">This tool makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, no third-party script or font, and no WhatsApp or SMS gateway. It composes the message and opens your own app with it; you are the sender.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

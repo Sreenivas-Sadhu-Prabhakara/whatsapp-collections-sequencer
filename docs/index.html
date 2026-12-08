@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>WhatsApp Collections Sequencer · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for Indian MSMEs that chases overdue B2B invoices on a dunning ladder — polite, firm, final — composing each WhatsApp or SMS message with a UPI pay link for the exact balance, capturing promises to pay, escalating when they are missed, and keeping the record of what was said. It sends nothing itself: it opens your own WhatsApp and you press send.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Collections Sequencer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; collections · India</p>
+    <h1>Chase overdue invoices on a ladder, not one ad-hoc message at a time</h1>
+    <p class="lede">Overdue invoices get chased one message at a time, by whoever remembers, in whatever tone the day produced — with no escalation discipline and no record of what was said. Define the ladder once, polite to firm to final. Each morning this tool says which invoice is owed which message, writes it with a UPI pay link for the exact balance, waits when a customer promises a date, escalates when they miss it, and keeps every word.</p>
+    <div class="who">
+      <span class="pill">MSMEs with recurring B2B customers</span>
+      <span class="pill reg">NPCI UPI linking spec · TRAI TCCCPR 2018 / DLT · 3GPP TS 23.038</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>It sends nothing. You do.</h2>
+    <p>This is the design decision that shapes everything else. The tool has <strong>no WhatsApp API account, no SMS gateway, no credentials and no outbound network connection of any kind</strong>. It composes the message and opens a link — <code>wa.me</code> for WhatsApp, an <code>sms:</code> address for SMS — which hands the text, already typed in, to <em>your own</em> WhatsApp or your own phone's messaging app, on your own number. You read it and you press send.</p>
+    <p>That is not a limitation worked around; it is the point. A one-person firm cannot get a WhatsApp Business API account approved and a registered DLT template for every piece of wording before it can chase an invoice this afternoon. And a customer of fifteen years should get a reminder from the number they know, not from a bulk-sender ID. What the owner actually needs automated is the <em>discipline</em>: which invoice, which rung, which day, what words, and what happened last time. The pressing of send was never the hard part.</p>
+    <p>The same tool prints the day's list as a CSV with your DLT entity ID, header and per-step template IDs in it, so when you do grow into a bulk provider the ladder comes with you.</p>
+
+    <h2>What it does</h2>
+
+    <p><strong>A ladder, not a reminder.</strong> You define the steps once: what each is called, how firm it is, how many days after the invoice's due date it falls, and exactly what it says on WhatsApp and on SMS. The ladder is checked when you save it: steps must be in date order and the tone may only climb, so no ladder can go back to polite after it has gone firm. The four steps shipped — day 1, day 7, day 15, day 30 — are this tool's own convention and nobody's rule. Rewrite all of it in your own voice.</p>
+
+    <p><strong>A pay link for the exact balance.</strong> Every WhatsApp message carries a UPI deep link built for what is <em>still unpaid</em> on that invoice, not its face value, so a customer who has paid half is asked for half and pays by tapping. Above the per-payment ceiling you have set, the link is left out and the UPI ID and bank details stand on their own, because a payer's app would refuse the amount anyway.</p>
+
+    <p><strong>A promise to pay stops the clock.</strong> "We'll pay on the 20th" is the single most common answer to a dunning message, and it is the thing an ad-hoc chase handles worst — either nobody writes it down and the customer gets chased again on the 12th, or somebody writes it down and nothing happens on the 21st. Record the promise and the ladder waits until the promised date plus your grace. If the money arrives, the promise was kept and the ladder carries on politely on whatever is left. If it does not, the promise is <em>broken</em>: the next message is due the next day, and the remaining polite steps are skipped. A customer who has missed their own date is past the gentle wording.</p>
+
+    <p><strong>It will not send the whole ladder in one morning.</strong> Enter an invoice that has been overdue for three months and a naïve scheduler finds four steps due at once. This one has a quiet gap — three days by default — that no two messages on the same invoice may be closer than, counted from the last message <em>and</em> from the last payment. So a neglected invoice starts at the bottom of the ladder and climbs one rung at a time.</p>
+
+    <p><strong>It keeps what was said.</strong> Every entry on every invoice, dated, in order: each message with the exact text that went out, the number it went to and the step it was; every payment; every promise and what became of it; every hold, with the reason; every note. One CSV holds the lot. This is the file to open when a customer says nobody told them.</p>
+
+    <p><strong>It answers for a day you choose.</strong> Leave the date at today and you get today's work. Set it to Monday and you see what Monday will ask of you, with nothing recorded and nothing changed.</p>
+
+    <h2>Who it's for</h2>
+    <p>Indian MSMEs with <strong>recurring B2B customers</strong>: component shops, industrial suppliers, printers, fabricators, job workers, distributors, agencies — anyone who invoices the same twenty or forty businesses every month on credit, and whose own working capital is sitting in other people's payables. The firms where the person chasing the money is also the person who runs the business, and where the relationship matters, so the tone of the fourth reminder is a real decision and not a template.</p>
+    <p>It is not a debt-collection service, not a legal notice generator, and not a bulk-messaging platform.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>The UPI pay link</h3>
+    <p>The pay link follows the <strong>NPCI UPI deep link (UPI intent) form</strong>: <code>upi://pay</code> with <code>pa</code> for the payee's virtual payment address, <code>pn</code> for the payee's name, <code>am</code> for the amount, <code>cu=INR</code> and <code>tn</code> for a note. The tool writes only the parameters any payee may use. The merchant-only ones — <code>mc</code>, <code>tr</code>, <code>mode</code>, <code>sign</code> — are deliberately left out: they belong to a merchant onboarding this tool knows nothing about, and a payer's app may refuse a link that carries them wrongly. The amount is written with two decimals and no grouping, as the specification wants.</p>
+    <p>Your UPI ID is checked against the shape of a virtual payment address — <code>name@handle</code> — so a typo is caught before it goes out in forty messages. The exact character rules belong to each payment service provider, so the check refuses only what is plainly not a UPI ID.</p>
+    <p><strong>The per-payment ceiling is a parameter, not a constant.</strong> It defaults to ₹1,00,000, the long-standing general limit on one UPI payment, and it is labelled <em>check current rules</em> in the interface for good reason: several categories of payment carry higher limits, banks set their own lower ones, and NPCI revises them. Set yours. Zero turns the check off.</p>
+
+    <h3>Commercial SMS in India</h3>
+    <p>Commercial messaging to Indian subscribers is governed by the <strong>Telecom Commercial Communications Customer Preference Regulations, 2018 (TCCCPR 2018)</strong>, made by the Telecom Regulatory Authority of India. Under that regime a sender registers on a telecom operator's <strong>DLT (distributed ledger technology) portal</strong> as an entity, registers the <strong>headers</strong> (sender IDs) it will send from, and registers each piece of wording as a <strong>content template</strong> with its variable parts written <code>{#var#}</code>.</p>
+    <p>This tool therefore does three things and stops:</p>
+    <ul>
+      <li>It shows each step's SMS wording in the <code>{#var#}</code> form, ready to paste into the portal.</li>
+      <li>It carries your entity ID, header and the per-step template ID into the day's CSV, for whatever provider you send through.</li>
+      <li>It <strong>warns when an SMS carries a link</strong>, because URLs in commercial SMS have to be whitelisted with the operator — and it never puts a link in an SMS of its own accord. The SMS wording gets your UPI ID in text; the UPI deep link goes in the WhatsApp message, where no such registration applies.</li>
+    </ul>
+    <p><strong>What the tool does not decide for you:</strong> which DLT category your reminder falls into, whether consent is needed, and what hours it may be sent in. A payment reminder to a business you have an invoice with is not an unsolicited promotion, but the category, the consent position and the timing rules are between you and your operator and they change. <em>Check current rules.</em> The tool asserts no category and schedules by your own no-send weekdays and holidays, which you set.</p>
+
+    <h3>How an SMS is counted</h3>
+    <p>The part count comes from the <strong>GSM 7-bit default alphabet of 3GPP TS 23.038</strong>: a message built only from that alphabet travels at 160 characters in one part, or 153 per part when it is split. One character outside it — and the rupee sign <strong>₹</strong> is outside it — forces the whole message into UCS-2 at 70 characters a part, or 67 when split. That is why the SMS wording in this tool writes amounts as <code>Rs.</code> and the WhatsApp wording writes <code>₹</code>: one rupee sign in an SMS more than doubles what it costs you. The preview shows the encoding, the units and the parts for every step.</p>
+
+    <h3>Dates and money</h3>
+    <p>Dates are plain calendar days, written <code>YYYY-MM-DD</code>, with no clock and no time zone anywhere in the tool — the ladder is counted in days from an invoice's due date, and a day is a day. Imports also accept <code>DD-MM-YYYY</code> and <code>DD/MM/YYYY</code>, as an Indian invoice register writes them.</p>
+    <p>Money is <strong>integer paise</strong>, end to end: parsed from what you type (<code>₹1,23,456.50</code>, <code>Rs. 500</code>, <code>48500</code>), stored as a whole number of paise, and formatted back with Indian digit grouping. No amount in this tool ever passes through a binary floating-point number, so a balance cannot drift by a paisa and a part payment always leaves exactly what is left.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o whatsapp-collections-sequencer .
+./whatsapp-collections-sequencer
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./whatsapp-collections-sequencer -addr 127.0.0.1:8210 -data ~/collections.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Settings &amp; data</strong>: your business name, your UPI ID and your bank details, because those are what <code>{pay}</code> becomes in every message. Then add a customer or import a CSV of invoices, read the four default steps under <strong>The ladder</strong> and rewrite them in your own words. <strong>Today's messages</strong> is the screen you open every morning.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your settings, your ladder, your customers with their mobile numbers, your invoices and every entry on them. It is written with owner-only permissions and replaced atomically — a temporary file in the same directory, flushed, then renamed over the old one — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file, and treat it as confidential: it is your sales ledger plus your customers' phone numbers.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, it answers only to <code>localhost</code> or a bare IP address, it refuses a change that did not come from its own page, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, no messaging gateway.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>A ladder that only climbs</h3>
+        <p>Up to twelve steps, each with its own day, tone and wording for both channels. Checked on save: in date order, never de-escalating, no unknown <code>{placeholder}</code>.</p>
+      </div>
+      <div class="feat">
+        <h3>Today's messages, ready to send</h3>
+        <p>Firmest first, then longest overdue, then largest. Each with its text, its warnings, and one link that opens your own WhatsApp or SMS app with the message typed in.</p>
+      </div>
+      <div class="feat">
+        <h3>UPI link for the exact balance</h3>
+        <p>Built per invoice from what is still unpaid, with your UPI ID, payee name and an invoice note. Dropped automatically above your per-payment ceiling.</p>
+      </div>
+      <div class="feat">
+        <h3>Promise to pay, tracked</h3>
+        <p>Date, amount and who said it. The ladder waits; a kept promise resumes it politely; a broken one brings the next message forward and skips the remaining polite steps.</p>
+      </div>
+      <div class="feat">
+        <h3>A quiet gap you set</h3>
+        <p>No two messages on one invoice closer than your gap, counted from the last message and the last payment. An invoice entered three months late starts at the bottom.</p>
+      </div>
+      <div class="feat">
+        <h3>SMS costed before you send</h3>
+        <p>GSM-7 or UCS-2, units and parts, per step. A warning when wording tips a 160-character message into 70-character parts, and when an SMS carries a link.</p>
+      </div>
+      <div class="feat">
+        <h3>DLT registration forms</h3>
+        <p>Each step's SMS wording rendered as a <code>{#var#}</code> content template, and its WhatsApp wording as a numbered <code>{{1}}</code> template, with your entity ID and header carried into the day's CSV.</p>
+      </div>
+      <div class="feat">
+        <h3>The record of what was said</h3>
+        <p>Every message with its exact text, number and step; every payment, promise, hold and note. One CSV. The last entry on an invoice can be undone; the rest is history.</p>
+      </div>
+      <div class="feat">
+        <h3>Hold, and do-not-contact</h3>
+        <p>A disputed invoice goes on hold with a reason and is scheduled nothing. A customer who has asked not to be messaged is scheduled nothing at all — that one is a phone call.</p>
+      </div>
+      <div class="feat">
+        <h3>Spreadsheet in, spreadsheet out</h3>
+        <p>Import invoices from a CSV with any column order; a bad row becomes a warning naming its line while the rows around it go in. Export the day's list and the full log.</p>
+      </div>
+      <div class="feat">
+        <h3>Look ahead to any day</h3>
+        <p>Set the date forward and see what that morning will ask of you — nothing is recorded and nothing changes. Set it back and see what was due last Tuesday.</p>
+      </div>
+      <div class="feat">
+        <h3>No-send days</h3>
+        <p>Weekdays and dates nothing is scheduled on — Sundays by default, plus your holidays. A step that falls on one rolls forward to the next sending day.</p>
+      </div>
+    </div>
+
+    <h2>Figures, and where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every number this tool ships, and what it is based on</summary>
+      <p><strong>The four default steps — day 1, day 7, day 15, day 30 after the due date.</strong> This tool's own convention. No rule of any authority says when to chase an invoice, and the right answer depends on your terms and your customers. Every day, tone and word is editable, and you can have up to twelve steps.</p>
+      <p><strong>The quiet gap — 3 days.</strong> This tool's own convention, to stop a late-entered invoice getting the whole ladder in one morning. Set it to whatever your customers tolerate.</p>
+      <p><strong>Grace on a promised date — 1 day.</strong> This tool's own convention. A payment made on the promised evening often shows up in your account the next morning.</p>
+      <p><strong>The UPI per-payment ceiling — ₹1,00,000.</strong> Indicative. It is the long-standing general limit on a single UPI payment, but several categories carry higher ones, banks set their own lower ones, and NPCI revises them. Labelled <em>check current rules</em>, editable, and zero turns the check off. It changes nothing except whether a pay link is included.</p>
+      <p><strong>SMS part counting — 160/153 on GSM-7, 70/67 on UCS-2.</strong> 3GPP TS 23.038. The count does not model an escape pair straddling a part boundary, which can cost one more part on a long message full of <code>[]{}</code>; exact packing is the operator's job.</p>
+      <p><strong>No DLT category is asserted.</strong> Whether your reminder is promotional, service or transactional under TCCCPR 2018 decides the consent and timing rules that apply to it, and that is settled between you and your telecom operator — not by a tool on your laptop. The tool tells you what it does not know rather than guessing.</p>
+      <p><strong>No interest or penalty is computed.</strong> The <strong>Micro, Small and Medium Enterprises Development Act, 2006</strong> gives an MSME supplier a statutory right to interest on a buyer's delayed payment, at a rate tied to the Reserve Bank of India's bank rate. This tool computes none of it and asserts no rate: that is a different calculation, with its own conditions on who qualifies and from what date, and getting it wrong in a message you send a customer is worse than not mentioning it. If you want a figure in your final notice, work it out and type it in.</p>
+      <p><strong>No credit scoring, no days-sales-outstanding, no ageing buckets.</strong> The summary shows what is outstanding, what is overdue and what has been promised. It does not grade your customers.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This tool sends nothing and contacts nobody.</strong> It composes a message and opens your own WhatsApp or messaging app with it. Everything that goes out is sent by you, from your number, after you have read it — and you remain the sender for every purpose, including every rule about commercial communication that applies to you.</p>
+      <p><strong>It knows only what you typed in.</strong> An invoice you did not add cannot be chased, a payment you did not record keeps the invoice overdue, and a due date typed wrongly stays wrong. Nothing here is reconciled against a bank account, an accounting system or a GST return.</p>
+      <p>This is not legal advice and not a debt-collection service. Confirm the current UPI limits with your bank, and your DLT registration, consent and timing position with your telecom operator, before you act on anything here. Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, open-source tools for small businesses in India and the Philippines.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
